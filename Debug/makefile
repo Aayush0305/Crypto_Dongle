@@ -69,8 +69,8 @@ all: main-build
 main-build: Crypto_Dongle_H753.elf secondary-outputs
 
 # Tool invocations
-Crypto_Dongle_H753.elf Crypto_Dongle_H753.map: $(OBJS) $(USER_OBJS) C:\Users\Admin\Desktop\Crypto_Dongle\Crypto_Dongle_November_10_v10\ _vs\STM32H753ZITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "Crypto_Dongle_H753.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"C:\Users\Admin\Desktop\Crypto_Dongle\Crypto_Dongle_November_10_v10 _vs\STM32H753ZITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Crypto_Dongle_H753.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Crypto_Dongle_H753.elf Crypto_Dongle_H753.map: $(OBJS) $(USER_OBJS) C:\Users\Admin\Desktop\Crypto_Dongle\Crypto_Dongle\STM32H753ZITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "Crypto_Dongle_H753.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"C:\Users\Admin\Desktop\Crypto_Dongle\Crypto_Dongle\STM32H753ZITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Crypto_Dongle_H753.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
