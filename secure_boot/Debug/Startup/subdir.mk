@@ -16,7 +16,7 @@ S_DEPS += \
 
 # Each subdirectory must supply rules for building sources it contributes
 Startup/%.o: ../Startup/%.s Startup/subdir.mk
-	arm-none-eabi-gcc -mcpu=cortex-m7 -g3 -DDEBUG -c -I"C:/Users/Admin/Desktop/Crypto_Dongle/Crypto_Dongle/secure_boot/CMSIS/Include" -I"C:/Users/Admin/Desktop/Crypto_Dongle/Crypto_Dongle/secure_boot/CMSIS/Device/ST/STM32H7xx/Include" -x assembler-with-cpp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@" "$<"
+	arm-none-eabi-gcc -mcpu=cortex-m7 -g3 -DDEBUG -c -I"C:/Users/Admin/Desktop/Crypto_Dongle/Crypto_Dongle/secure_boot/CMSIS/Include" -I"C:/Users/Admin/Desktop/Crypto_Dongle/Crypto_Dongle/secure_boot/CMSIS/Device/ST/STM32H7xx/Include" -I"C:/Users/Admin/Desktop/Crypto_Dongle/Crypto_Dongle/secure_boot/BSP/STM32H7xx_Nucleo" -x assembler-with-cpp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@" "$<"
 
 clean: clean-Startup
 

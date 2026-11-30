@@ -23,37 +23,62 @@
 #endif
 
 #define APP_START_ADDR  0x08020000UL
+#define APP_END_ADDR    0x08100000UL  /* End of Bank 1 application region */
+
+static int valid_app_stack(uint32_t sp)
+{
+    return (sp >= 0x20000000UL && sp <= 0x20020000UL) || /* DTCM */
+           (sp >= 0x24000000UL && sp <= 0x24080000UL) || /* AXI SRAM */
+           (sp >= 0x30000000UL && sp <= 0x30048000UL) || /* SRAM1/2/3 */
+           (sp >= 0x38000000UL && sp <= 0x38010000UL);   /* SRAM4 */
+}
+
+__attribute__((naked, noreturn))
+static void branch_to_app(uint32_t app_sp, uint32_t app_reset)
+{
+    __asm volatile(
+        "msr msp, r0 \n"
+    	"cpsie i    \n"
+        "bx r1      \n"
+    );
+}
 
 void jump_to_app(void)
 {
-    uint32_t app_sp    = *(volatile uint32_t *)APP_START_ADDR;
+    uint32_t app_sp = *(volatile uint32_t *)APP_START_ADDR;
     uint32_t app_reset = *(volatile uint32_t *)(APP_START_ADDR + 4);
+    uint32_t reset_addr = app_reset & ~1UL;
 
-    /* Validate: SP must point into RAM */
-    if ((app_sp & 0x2FF00000) != 0x20000000) return;
-
-    /* 1. Disable all interrupts */
-    __disable_irq();
-
-    /* 2. Stop SysTick */
-    SysTick->CTRL = 0;
-    SysTick->LOAD = 0;
-    SysTick->VAL  = 0;
-
-    /* 3. Clear all NVIC pending + enable bits */
-    for (int i = 0; i < 8; i++) {
-        NVIC->ICER[i] = 0xFFFFFFFF;
-        NVIC->ICPR[i] = 0xFFFFFFFF;
+    if ((app_sp & 7U) != 0U ||
+        !valid_app_stack(app_sp) ||
+        (app_reset & 1U) == 0U ||
+        reset_addr < APP_START_ADDR ||
+        reset_addr >= APP_END_ADDR)
+    {
+        for (;;) { }
     }
 
-    /* 4. Set VTOR to app*/
+    __disable_irq();
+
+   SysTick->CTRL = 0;
+   SysTick->LOAD = 0;
+   SysTick->VAL = 0;
+
+    for (uint32_t i = 0; i < 8; i++)
+    {
+        NVIC->ICER[i] = 0xFFFFFFFFUL;
+        NVIC->ICPR[i] = 0xFFFFFFFFUL;
+    }
+
+    SCB->ICSR = SCB_ICSR_PENDSTCLR_Msk | SCB_ICSR_PENDSVCLR_Msk;
     SCB->VTOR = APP_START_ADDR;
+    __DSB();
+    __ISB();
 
-    /* 5. Set MSP to app's initial stack pointer */
-    __set_MSP(app_sp);
+    __set_CONTROL(0); /* Privileged mode, use MSP */
+    __ISB();
 
-    /* 6. Jump */
-    ((void (*)(void))app_reset)();
+    branch_to_app(app_sp, app_reset);
 }
 
 

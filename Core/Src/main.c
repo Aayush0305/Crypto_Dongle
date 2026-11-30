@@ -295,6 +295,8 @@ int main(void)
   /* USER CODE END Init */
 
   /* Configure the system clock */
+
+
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
@@ -314,14 +316,16 @@ int main(void)
   BSP_LED_Off(LED_GREEN);
   BSP_LED_Off(LED_YELLOW);
   BSP_LED_Off(LED_RED);
+    BspCOMInit.BaudRate   = 115200;
+    BspCOMInit.WordLength = COM_WORDLENGTH_8B;
+    BspCOMInit.StopBits   = COM_STOPBITS_1;
+    BspCOMInit.Parity     = COM_PARITY_NONE;
+    BspCOMInit.HwFlowCtl  = COM_HWCONTROL_NONE;
+    BSP_COM_Init(COM1, &BspCOMInit);
+    printf("Reached Clock Config.\r\n");
 
   /* Initialize COM1 port (115200, 8 bits, 1 stop bit, no parity) for debug logging */
-  BspCOMInit.BaudRate   = 115200;
-  BspCOMInit.WordLength = COM_WORDLENGTH_8B;
-  BspCOMInit.StopBits   = COM_STOPBITS_1;
-  BspCOMInit.Parity     = COM_PARITY_NONE;
-  BspCOMInit.HwFlowCtl  = COM_HWCONTROL_NONE;
-  BSP_COM_Init(COM1, &BspCOMInit);
+
 
   /* 1. Verify AES-256-CBC Hardware CRYP Engine */
   Test_Hardware_AES_256_CBC();
